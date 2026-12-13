@@ -38,7 +38,9 @@ import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.TextUnit
+import androidx.compose.ui.res.stringResource
 import com.geelydiagnostics.app.vehicle.property.VehicleDisplayValue
+import com.geelydiagnostics.app.R
 import java.util.Locale
 
 @Composable
@@ -100,16 +102,15 @@ internal fun DataCard(
                         .filter(String::isNotBlank),
                     modifier = Modifier.weight(1f),
                 )
+                val favoriteDescription = stringResource(
+                    if (isFavorite) R.string.favorite_remove else R.string.favorite_add,
+                )
                 IconButton(
                     onClick = onFavoriteToggle,
                     modifier = Modifier
                         .size(AppSizes.FavoriteButton)
                         .semantics {
-                            contentDescription = if (isFavorite) {
-                                "Удалить из избранного"
-                            } else {
-                                "Добавить в избранное"
-                            }
+                            contentDescription = favoriteDescription
                         }
                 ) {
                     Text(
@@ -512,12 +513,12 @@ internal fun SourceStateBadge(label: String, status: ReadStatus, modifier: Modif
 }
 
 private val ReadStatus.label: String
-    get() = when (this) {
-        ReadStatus.NOT_CHECKED -> "НЕ ПРОВЕРЕНО"
-        ReadStatus.CHECKING -> "ПРОВЕРКА"
-        ReadStatus.PARTIAL -> "ЧАСТИЧНО ДОСТУПЕН"
-        ReadStatus.AVAILABLE -> "ДОСТУПЕН"
-        ReadStatus.ERROR -> "ОШИБКА"
+    @Composable get() = when (this) {
+        ReadStatus.NOT_CHECKED -> stringResource(R.string.status_unchecked)
+        ReadStatus.CHECKING -> stringResource(R.string.status_checking)
+        ReadStatus.PARTIAL -> stringResource(R.string.status_partial)
+        ReadStatus.AVAILABLE -> stringResource(R.string.status_available)
+        ReadStatus.ERROR -> stringResource(R.string.status_error)
     }
 
 @Composable
@@ -558,10 +559,10 @@ internal fun sourceAttentionDetail(
     ?.let { "$label: $it" }
 
 private val ReadStatus.labelForSource: String
-    get() = when (this) {
-        ReadStatus.NOT_CHECKED -> "не проверено"
-        ReadStatus.CHECKING -> "проверка"
-        ReadStatus.PARTIAL -> "частично доступен"
-        ReadStatus.AVAILABLE -> "доступен"
-        ReadStatus.ERROR -> "ошибка"
+    @Composable get() = when (this) {
+        ReadStatus.NOT_CHECKED -> stringResource(R.string.source_unchecked)
+        ReadStatus.CHECKING -> stringResource(R.string.source_checking)
+        ReadStatus.PARTIAL -> stringResource(R.string.source_partial)
+        ReadStatus.AVAILABLE -> stringResource(R.string.source_available)
+        ReadStatus.ERROR -> stringResource(R.string.source_error)
     }

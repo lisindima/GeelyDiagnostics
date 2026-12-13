@@ -23,6 +23,10 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
+import androidx.annotation.StringRes
+import androidx.compose.ui.platform.LocalResources
+import androidx.compose.ui.res.stringResource
+import com.geelydiagnostics.app.ui.catalog.catalogTitle
 import com.geelydiagnostics.app.model.AppUiState
 import com.geelydiagnostics.app.model.ReadStatus
 import com.geelydiagnostics.app.ui.catalog.ParameterValueFilter
@@ -53,13 +57,14 @@ import com.geelydiagnostics.app.vehicle.property.VehicleDataSection
 import com.geelydiagnostics.app.vehicle.property.VehicleParameter
 import com.geelydiagnostics.app.vehicle.property.favoriteKey
 import com.geelydiagnostics.app.vehicle.property.primaryReading
+import com.geelydiagnostics.app.R
 import kotlinx.coroutines.flow.Flow
 
-internal enum class DataCategory(val title: String) {
-    ALL("Все"),
-    PARAMETERS("Параметры"),
-    VEHICLE("Автомобиль"),
-    CAPABILITIES("Возможности"),
+internal enum class DataCategory(@StringRes val titleRes: Int) {
+    ALL(R.string.filter_all),
+    PARAMETERS(R.string.category_parameters),
+    VEHICLE(R.string.category_vehicle),
+    CAPABILITIES(R.string.category_capabilities),
 }
 
 internal object DataTab {
@@ -84,11 +89,13 @@ internal object DataTab {
         val category = DataCategory.entries[selectedCategoryIndex]
         val valueFilter = ParameterValueFilter.entries[selectedValueFilterIndex]
         val categoryValues = category.values(state)
+        val resources = LocalResources.current
         val filtered = filterParameters(
             records = categoryValues,
             valueFilter = valueFilter,
             query = query,
             favoriteKeys = state.favoriteKeys,
+            localizedTitle = { it.catalogTitle(resources) },
         )
         val autoUpdating = filtered.filter(VehicleParameter::autoUpdates)
         val manuallyUpdated = filtered.filterNot(VehicleParameter::autoUpdates)
@@ -159,10 +166,10 @@ internal object DataTab {
             sourceAttentionDetail("VHAL", state.vhalStatus, state.vhalDetail),
         ).joinToString(" · ")
         val groups = listOf(
-            DataGroup("Автообновление", "Новые значения приходят по подписке", autoUpdating),
+            DataGroup(stringResource(R.string.data_auto_update), stringResource(R.string.data_subscription_note), autoUpdating),
             DataGroup(
-                "Ручное обновление",
-                "Статические данные и значения полного опроса",
+                stringResource(R.string.data_manual_update),
+                stringResource(R.string.data_manual_note),
                 manuallyUpdated,
             ),
         ).filter { it.values.isNotEmpty() }
@@ -185,7 +192,7 @@ internal object DataTab {
             }
             item {
                 CatalogFilterRow(
-                    labels = DataCategory.entries.map(DataCategory::title),
+                    labels = DataCategory.entries.map { stringResource(it.titleRes) },
                     selectedIndex = selectedCategoryIndex,
                     onSelected = onCategorySelected,
                 )
@@ -194,12 +201,12 @@ internal object DataTab {
                 CatalogSearchField(
                     query = query,
                     onQueryChange = onQueryChange,
-                    placeholder = "Название, API, ID, источник или значение",
+                    placeholder = stringResource(R.string.data_search_hint),
                 )
             }
             item {
                 CatalogFilterRow(
-                    labels = ParameterValueFilter.entries.map(ParameterValueFilter::title),
+                    labels = ParameterValueFilter.entries.map { stringResource(it.titleRes) },
                     selectedIndex = selectedValueFilterIndex,
                     onSelected = onValueFilterSelected,
                 )
@@ -208,8 +215,7 @@ internal object DataTab {
                 CountSummary(
                     title = category.summaryTitle,
                     count = filtered.size,
-                    detail = "Автообновление ${autoUpdating.size} · " +
-                        "ручное обновление ${manuallyUpdated.size}",
+                    detail = stringResource(R.string.data_update_counts, autoUpdating.size, manuallyUpdated.size),
                 )
             }
             if (groups.isEmpty()) {
@@ -267,13 +273,12 @@ internal object DataTab {
                 ) {
                     Column(Modifier.weight(1f)) {
                         Text(
-                            text = "Источники данных",
+                            text = stringResource(R.string.data_sources),
                             fontSize = AppType.CardTitle,
                             fontWeight = FontWeight.ExtraBold,
                         )
                         Text(
-                            text = "Единый каталог · ${state.selectedVhalProfile.key} · " +
-                                state.selectedVhalBackend.title,
+                            text = stringResource(R.string.data_unified_catalog, state.selectedVhalProfile.key, state.selectedVhalBackend.title),
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                             fontSize = AppType.Supporting,
                         )
@@ -307,14 +312,14 @@ internal object DataTab {
     ) {
         val stale = parameter.isStale(nowMillis)
         DataCard(
-            title = parameter.title,
+            title = parameter.catalogTitle(),
             apiName = parameter.fieldName,
             id = parameter.propertyId?.rawValue ?: parameter.primaryReading.signalId,
             idLabel = parameter.cardIdLabel,
             value = parameter.value,
             sourceLabels = parameter.sourceLabels,
             modeLabel = parameter.cardModeLabel,
-            footerText = if (stale) "УСТАРЕЛО" else null,
+            footerText = if (stale) stringResource(R.string.value_stale) else null,
             footerIsError = stale,
             isFavorite = isFavorite,
             onFavoriteToggle = onFavoriteToggle,
@@ -344,7 +349,7 @@ internal object DataTab {
             )
         } else {
             FullscreenValueDialog(
-                title = parameter.title,
+                title = parameter.catalogTitle(),
                 apiName = parameter.fieldName,
                 idText = parameter.cardIdLabel,
                 value = parameter.value,
@@ -382,34 +387,34 @@ private val AppUiState.ecarxCatalogStatus: ReadStatus
     )
 
 private val AppUiState.ecarxCatalogDetail: String
-    get() = listOfNotNull(
-        sourceAttentionDetail("параметры", ecarxParameterStatus, ecarxParameterDetail),
-        sourceAttentionDetail("автомобиль", carInfoStatus, carInfoDetail),
-        sourceAttentionDetail("возможности", functionStatus, functionDetail),
+    @Composable get() = listOfNotNull(
+        sourceAttentionDetail(stringResource(R.string.category_parameters_lower), ecarxParameterStatus, ecarxParameterDetail),
+        sourceAttentionDetail(stringResource(R.string.category_vehicle_lower), carInfoStatus, carInfoDetail),
+        sourceAttentionDetail(stringResource(R.string.category_capabilities_lower), functionStatus, functionDetail),
     ).joinToString(" · ")
 
 private val DataCategory.summaryTitle: String
-    get() = when (this) {
-        DataCategory.ALL -> "Все данные"
-        DataCategory.PARAMETERS -> "Параметры"
-        DataCategory.VEHICLE -> "Автомобиль"
-        DataCategory.CAPABILITIES -> "Возможности"
+    @Composable get() = when (this) {
+        DataCategory.ALL -> stringResource(R.string.data_all)
+        DataCategory.PARAMETERS -> stringResource(R.string.category_parameters)
+        DataCategory.VEHICLE -> stringResource(R.string.category_vehicle)
+        DataCategory.CAPABILITIES -> stringResource(R.string.category_capabilities)
     }
 
 private val DataCategory.emptyText: String
-    get() = when (this) {
-        DataCategory.ALL -> "По выбранному фильтру данные не найдены."
-        DataCategory.PARAMETERS -> "По выбранному фильтру параметры не найдены."
-        DataCategory.VEHICLE -> "По выбранному фильтру сведения не найдены."
-        DataCategory.CAPABILITIES -> "По выбранному фильтру возможности не найдены."
+    @Composable get() = when (this) {
+        DataCategory.ALL -> stringResource(R.string.data_empty)
+        DataCategory.PARAMETERS -> stringResource(R.string.data_parameters_empty)
+        DataCategory.VEHICLE -> stringResource(R.string.data_vehicle_empty)
+        DataCategory.CAPABILITIES -> stringResource(R.string.data_capabilities_empty)
     }
 
 private val VehicleParameter.cardModeLabel: String
-    get() = when (section) {
+    @Composable get() = when (section) {
         VehicleDataSection.PARAMETER -> if (autoUpdates) {
-            "АВТООБНОВЛЕНИЕ"
+            stringResource(R.string.value_auto_badge)
         } else {
-            "РУЧНОЕ ОБНОВЛЕНИЕ"
+            stringResource(R.string.value_manual_badge)
         }
         VehicleDataSection.VEHICLE_INFO,
         VehicleDataSection.CAPABILITY -> ""

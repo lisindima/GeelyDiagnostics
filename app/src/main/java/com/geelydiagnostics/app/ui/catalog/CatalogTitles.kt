@@ -1,0 +1,91 @@
+package com.geelydiagnostics.app.ui.catalog
+
+import android.content.res.Resources
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.platform.LocalResources
+import com.geelydiagnostics.app.R
+import com.geelydiagnostics.app.vehicle.property.VehicleParameter
+
+@Composable
+internal fun VehicleParameter.catalogTitle(): String = catalogTitle(LocalResources.current)
+
+internal fun VehicleParameter.catalogTitle(resources: Resources): String =
+    normalizedTitleResources[propertyId?.rawValue]?.let { resources.getString(it) } ?: title
+
+// Only translated, normalized IDs are listed here. Raw vendor labels retain their original text.
+private val normalizedTitleResources = mapOf(
+    10000 to R.string.catalog_property_10000,
+    10001 to R.string.catalog_property_10001,
+    10002 to R.string.catalog_property_10002,
+    10003 to R.string.catalog_property_10003,
+    10004 to R.string.catalog_property_10004,
+    10005 to R.string.catalog_property_10005,
+    10006 to R.string.catalog_property_10006,
+    10007 to R.string.catalog_property_10007,
+    10008 to R.string.catalog_property_10008,
+    10009 to R.string.catalog_property_10009,
+    10010 to R.string.catalog_property_10010,
+    10011 to R.string.catalog_property_10011,
+    10012 to R.string.catalog_property_10012,
+    10013 to R.string.catalog_property_10013,
+    10014 to R.string.catalog_property_10014,
+    10015 to R.string.catalog_property_10015,
+    10016 to R.string.catalog_property_10016,
+    10017 to R.string.catalog_property_10017,
+    10018 to R.string.catalog_property_10018,
+    10019 to R.string.catalog_property_10019,
+    10020 to R.string.catalog_property_10020,
+    10021 to R.string.catalog_property_10021,
+    10022 to R.string.catalog_property_10022,
+    10023 to R.string.catalog_property_10023,
+    10024 to R.string.catalog_property_10024,
+    10025 to R.string.catalog_property_10025,
+    10026 to R.string.catalog_property_10026,
+    10027 to R.string.catalog_property_10027,
+    10028 to R.string.catalog_property_10028,
+    10029 to R.string.catalog_property_10029,
+    10030 to R.string.catalog_property_10030,
+    10031 to R.string.catalog_property_10031,
+    10032 to R.string.catalog_property_10032,
+    10033 to R.string.catalog_property_10033,
+    10034 to R.string.catalog_property_10034,
+    10035 to R.string.catalog_property_10035,
+    10036 to R.string.catalog_property_10036,
+    10037 to R.string.catalog_property_10037,
+    10038 to R.string.catalog_property_10038,
+    10039 to R.string.catalog_property_10039,
+    10040 to R.string.catalog_property_10040,
+    10041 to R.string.catalog_property_10041,
+    10042 to R.string.catalog_property_10042,
+    10043 to R.string.catalog_property_10043,
+    10044 to R.string.catalog_property_10044,
+    10045 to R.string.catalog_property_10045,
+    10046 to R.string.catalog_property_10046,
+    10047 to R.string.catalog_property_10047,
+    10049 to R.string.catalog_property_10049,
+    10050 to R.string.catalog_property_10050,
+    10051 to R.string.catalog_property_10051,
+    10052 to R.string.catalog_property_10052,
+    10053 to R.string.catalog_property_10053,
+    10054 to R.string.catalog_property_10054,
+    10055 to R.string.catalog_property_10055,
+    10056 to R.string.catalog_property_10056,
+    10057 to R.string.catalog_property_10057,
+    10058 to R.string.catalog_property_10058,
+    10059 to R.string.catalog_property_10059,
+    10060 to R.string.catalog_property_10060,
+    10061 to R.string.catalog_property_10061,
+    10062 to R.string.catalog_property_10062,
+    10063 to R.string.catalog_property_10063,
+    30001 to R.string.catalog_property_30001,
+    30002 to R.string.catalog_property_30002,
+    30003 to R.string.catalog_property_30003,
+    30004 to R.string.catalog_property_30004,
+    30005 to R.string.catalog_property_30005,
+    30006 to R.string.catalog_property_30006,
+    30007 to R.string.catalog_property_30007,
+    30008 to R.string.catalog_property_30008,
+    30009 to R.string.catalog_property_30009,
+    30010 to R.string.catalog_property_30010,
+    30011 to R.string.catalog_property_30011,
+)

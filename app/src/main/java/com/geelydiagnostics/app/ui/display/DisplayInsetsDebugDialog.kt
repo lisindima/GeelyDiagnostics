@@ -43,10 +43,12 @@ import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
+import androidx.compose.ui.res.stringResource
 import com.geelydiagnostics.app.ui.components.CatalogFilterRow
 import com.geelydiagnostics.app.ui.theme.AppSizes
 import com.geelydiagnostics.app.ui.theme.AppSpacing
 import com.geelydiagnostics.app.ui.theme.AppType
+import com.geelydiagnostics.app.R
 import java.util.Locale
 
 @Composable
@@ -108,19 +110,20 @@ private fun DialogHeader(onDismiss: () -> Unit) {
     Row(modifier = Modifier.fillMaxWidth(), verticalAlignment = Alignment.Top) {
         Column(Modifier.weight(1f)) {
             Text(
-                text = "Display / Insets Debug",
+                text = stringResource(R.string.display_debug_title),
                 fontSize = AppType.DialogTitle,
                 fontWeight = FontWeight.ExtraBold,
             )
             Text(
-                text = "Измерение системной и OEM safe area в реальном времени",
+                text = stringResource(R.string.display_measurement),
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 fontSize = AppType.Supporting,
             )
         }
+        val closeDescription = stringResource(R.string.action_close)
         IconButton(
             onClick = onDismiss,
-            modifier = Modifier.semantics { contentDescription = "Закрыть" },
+            modifier = Modifier.semantics { contentDescription = closeDescription },
         ) {
             Text("×", fontSize = AppType.DialogClose)
         }
@@ -128,29 +131,29 @@ private fun DialogHeader(onDismiss: () -> Unit) {
 }
 
 @Composable
-private fun DisplaySection(display: DisplayMetricsSnapshot) = DebugCard("DISPLAY") {
-    DebugValue("Display ID", display.displayId?.toString() ?: "unknown")
-    DebugValue("Physical", "${display.physicalWidthPx} × ${display.physicalHeightPx} px")
-    DebugValue("Window", "${display.windowWidthPx} × ${display.windowHeightPx} px")
+private fun DisplaySection(display: DisplayMetricsSnapshot) = DebugCard(stringResource(R.string.display_debug_display)) {
+    DebugValue(stringResource(R.string.display_debug_id), display.displayId?.toString() ?: stringResource(R.string.display_debug_unknown))
+    DebugValue(stringResource(R.string.display_debug_physical), "${display.physicalWidthPx} × ${display.physicalHeightPx} px")
+    DebugValue(stringResource(R.string.display_debug_window), "${display.windowWidthPx} × ${display.windowHeightPx} px")
     DebugValue(
-        "Window dp",
+        stringResource(R.string.display_debug_window_dp),
         "${display.widthDp.oneDecimal()} × ${display.heightDp.oneDecimal()} dp",
     )
-    DebugValue("Density", "${display.density.twoDecimals()} · ${display.densityDpi} dpi")
-    DebugValue("Current metrics", display.currentWindowBounds.formatted())
-    DebugValue("Maximum metrics", display.maximumWindowBounds.formatted())
-    DebugValue("Decor view", "${display.decorViewWidthPx} × ${display.decorViewHeightPx} px")
-    DebugValue("Root view", "${display.rootViewWidthPx} × ${display.rootViewHeightPx} px")
-    DebugValue("Visible frame", display.visibleDisplayFrame.formatted())
+    DebugValue(stringResource(R.string.display_debug_density), "${display.density.twoDecimals()} · ${display.densityDpi} dpi")
+    DebugValue(stringResource(R.string.display_debug_current_metrics), display.currentWindowBounds.formatted())
+    DebugValue(stringResource(R.string.display_debug_max_metrics), display.maximumWindowBounds.formatted())
+    DebugValue(stringResource(R.string.display_debug_decor), "${display.decorViewWidthPx} × ${display.decorViewHeightPx} px")
+    DebugValue(stringResource(R.string.display_debug_root), "${display.rootViewWidthPx} × ${display.rootViewHeightPx} px")
+    DebugValue(stringResource(R.string.display_debug_visible), display.visibleDisplayFrame.formatted())
 }
 
 @Composable
-private fun InsetsSection(state: DisplaySafeAreaState) = DebugCard("WINDOW INSETS") {
+private fun InsetsSection(state: DisplaySafeAreaState) = DebugCard(stringResource(R.string.display_debug_window_insets)) {
     state.insets.namedInsets().forEach { (name, insets) ->
         InsetsValue(name, insets, state.display.density)
     }
     Text(
-        text = "IME показывается для диагностики, но не входит в постоянную safe area.",
+        text = stringResource(R.string.display_ime_note),
         color = MaterialTheme.colorScheme.onSurfaceVariant,
         fontSize = AppType.Technical,
     )
@@ -158,9 +161,9 @@ private fun InsetsSection(state: DisplaySafeAreaState) = DebugCard("WINDOW INSET
 
 @Composable
 private fun CalculatedSafeAreaSection(state: DisplaySafeAreaState) =
-    DebugCard("CALCULATED SAFE AREA") {
+    DebugCard(stringResource(R.string.display_debug_calculated)) {
         InsetsValue(
-            name = "selected",
+            name = stringResource(R.string.display_debug_selected),
             insets = EdgeInsetsPx(
                 left = state.safeArea.leftPx,
                 top = state.safeArea.topPx,
@@ -169,10 +172,10 @@ private fun CalculatedSafeAreaSection(state: DisplaySafeAreaState) =
             ),
             density = state.display.density,
         )
-        DebugValue("Bottom source", state.bottomSource.name)
-        DebugValue("System bottom", "${state.systemBottomPx} px")
-        DebugValue("OEM bottom", "${state.oemBottomPx} px")
-        DebugValue("OEM profile", state.oemProfile ?: "none")
+        DebugValue(stringResource(R.string.display_debug_bottom_source), state.bottomSource.name)
+        DebugValue(stringResource(R.string.display_debug_system_bottom), "${state.systemBottomPx} px")
+        DebugValue(stringResource(R.string.display_debug_oem_bottom), "${state.oemBottomPx} px")
+        DebugValue(stringResource(R.string.display_debug_oem_profile), state.oemProfile ?: stringResource(R.string.display_debug_none))
     }
 
 @Composable
@@ -183,15 +186,15 @@ private fun SafeAreaControls(
     onModeSelected: (DisplaySafeAreaMode) -> Unit,
     onManualBottomChanged: (Int) -> Unit,
     onOverlayChanged: (Boolean) -> Unit,
-) = DebugCard("DISPLAY SAFE AREA") {
+) = DebugCard(stringResource(R.string.display_debug_safe_area)) {
     Text(
-        text = "Mode",
+        text = stringResource(R.string.display_debug_mode),
         color = MaterialTheme.colorScheme.onSurfaceVariant,
         fontSize = AppType.Label,
         fontWeight = FontWeight.Bold,
     )
     CatalogFilterRow(
-        labels = DisplaySafeAreaMode.entries.map(DisplaySafeAreaMode::title),
+        labels = DisplaySafeAreaMode.entries.map { stringResource(it.titleRes) },
         selectedIndex = mode.ordinal,
         onSelected = { onModeSelected(DisplaySafeAreaMode.entries[it]) },
     )
@@ -207,9 +210,9 @@ private fun SafeAreaControls(
         },
         modifier = Modifier.fillMaxWidth(),
         enabled = mode == DisplaySafeAreaMode.OEM_OVERRIDE,
-        label = { Text("OEM bottom inset, px") },
+        label = { Text(stringResource(R.string.display_debug_override)) },
         supportingText = {
-            Text("G426 production fallback пока равен 0 px: высота не угадана.")
+            Text(stringResource(R.string.display_fallback_note))
         },
         keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
         singleLine = true,
@@ -220,12 +223,12 @@ private fun SafeAreaControls(
     ) {
         Column(Modifier.weight(1f)) {
             Text(
-                text = "Show Safe Area Overlay",
+                text = stringResource(R.string.display_debug_show_overlay),
                 fontSize = AppType.BodyEmphasis,
                 fontWeight = FontWeight.Bold,
             )
             Text(
-                text = "Закройте окно после включения: граница останется поверх основного UI.",
+                text = stringResource(R.string.display_overlay_note),
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 fontSize = AppType.Technical,
             )
@@ -235,13 +238,9 @@ private fun SafeAreaControls(
 }
 
 @Composable
-private fun ValidationSection() = DebugCard("CLIMATE OVERLAY VALIDATION") {
+private fun ValidationSection() = DebugCard(stringResource(R.string.display_debug_climate)) {
     Text(
-        text = "1. Оставьте OEM climate panel видимой.\n" +
-            "2. Сверьте calculated bottom с её верхней границей.\n" +
-            "3. Сделайте screenshot и экспортируйте JSON.\n" +
-            "4. Включите overlay и закройте это окно.\n" +
-            "5. Если system bottom = 0, выберите OEM override и подберите px вручную.",
+        text = stringResource(R.string.display_validation_steps),
         fontSize = AppType.Supporting,
         lineHeight = AppType.BodyLine,
     )

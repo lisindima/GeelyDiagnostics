@@ -24,8 +24,10 @@ import androidx.compose.ui.graphics.StrokeJoin
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.res.stringResource
 import com.geelydiagnostics.app.vehicle.property.VehicleDisplayValue
 import com.geelydiagnostics.app.vehicle.property.VehicleParameterSample
+import com.geelydiagnostics.app.R
 import java.math.BigDecimal
 import kotlin.math.abs
 import kotlin.math.max
@@ -73,13 +75,13 @@ internal fun ParameterHistoryChart(
                 horizontalArrangement = Arrangement.SpaceBetween,
             ) {
                 Text(
-                    text = "График",
+                    text = stringResource(R.string.chart_title),
                     color = MaterialTheme.colorScheme.primary,
                     fontSize = AppType.SectionTitle,
                     fontWeight = FontWeight.Bold,
                 )
                 Text(
-                    text = "${finiteSamples.size} точек · ${formatDuration(duration)}",
+                    text = stringResource(R.string.chart_sample_count, finiteSamples.size, formatDuration(duration)),
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     fontFamily = FontFamily.Monospace,
                     fontSize = AppType.BodyEmphasis,
@@ -175,16 +177,16 @@ internal fun ParameterHistoryChart(
             if (finiteSamples.size < 2) {
                 Text(
                     text = if (isLive) {
-                        "Ожидаю новые значения по подписке — линия появится после второго измерения."
+                        stringResource(R.string.chart_wait_subscription)
                     } else {
-                        "Для графика нужны новые измерения; сейчас это значение обновляется вручную."
+                        stringResource(R.string.chart_wait_manual)
                     },
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     fontSize = AppType.BodyEmphasis,
                 )
             } else {
                 Text(
-                    text = "История текущего сканирования · последние 2 минуты",
+                    text = stringResource(R.string.chart_history),
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     fontSize = AppType.Body,
                 )
@@ -196,9 +198,10 @@ internal fun ParameterHistoryChart(
 private fun List<VehicleParameterSample>.durationMillis(): Long =
     if (size < 2) 0L else (last().timestampMillis - first().timestampMillis).coerceAtLeast(0L)
 
+@Composable
 private fun formatDuration(durationMillis: Long): String {
     val seconds = durationMillis / 1_000L
-    return if (seconds < 60L) "$seconds сек" else "${seconds / 60L} мин ${seconds % 60L} сек"
+    return if (seconds < 60L) stringResource(R.string.chart_duration_seconds, seconds) else stringResource(R.string.chart_duration_minutes, seconds / 60L, seconds % 60L)
 }
 
 private fun formatChartValue(value: Double): String =

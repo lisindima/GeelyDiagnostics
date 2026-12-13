@@ -9,6 +9,7 @@ import com.geelydiagnostics.app.vehicle.property.VehiclePropertyStatus
 import com.geelydiagnostics.app.vehicle.property.VehicleSourceReading
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
+import org.junit.Assert.assertEquals
 import org.junit.Test
 
 class ValueFreshnessTest {
@@ -31,8 +32,9 @@ class ValueFreshnessTest {
     }
 
     @Test
-    fun updateLabelContainsRelativeAge() {
-        assertTrue(formatUpdateTime(10_000L, 15_000L).endsWith("5 с назад"))
+    fun relativeAgeRoundsDownToSecondsAndDoesNotBecomeNegative() {
+        assertEquals(5L, elapsedAgeSeconds(10_000L, 15_999L))
+        assertEquals(0L, elapsedAgeSeconds(10_000L, 9_000L))
     }
 
     private fun parameter(updatedAt: Long, staleAfter: Long?) = VehicleParameter(

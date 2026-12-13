@@ -6,12 +6,15 @@ import androidx.compose.foundation.text.selection.SelectionContainer
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.res.stringResource
 import com.geelydiagnostics.app.ui.theme.*
+import com.geelydiagnostics.app.R
 
 @Composable
 internal fun DiagnosticSectionCard(
@@ -21,6 +24,9 @@ internal fun DiagnosticSectionCard(
     content: @Composable ColumnScope.() -> Unit,
 ) {
     var expanded by rememberSaveable { mutableStateOf(initiallyExpanded) }
+    val expandedDescription = stringResource(
+        if (expanded) R.string.section_expanded else R.string.section_collapsed,
+    )
     Card(
         modifier = Modifier.fillMaxWidth(),
         shape = MaterialTheme.shapes.large,
@@ -30,7 +36,7 @@ internal fun DiagnosticSectionCard(
         Surface(
             onClick = { expanded = !expanded },
             modifier = Modifier.fillMaxWidth().semantics {
-                stateDescription = if (expanded) "Развёрнуто" else "Свёрнуто"
+                stateDescription = expandedDescription
             },
             color = if (expanded) MaterialTheme.colorScheme.primaryContainer else MaterialTheme.colorScheme.surface,
             contentColor = if (expanded) MaterialTheme.colorScheme.onPrimaryContainer else MaterialTheme.colorScheme.onSurface,

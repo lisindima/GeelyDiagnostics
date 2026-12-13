@@ -75,6 +75,20 @@ class CatalogFilteringTest {
     }
 
     @Test
+    fun searchMatchesLocalizedTitleAlongsideOriginalMetadata() {
+        assertEquals(
+            listOf(mapped),
+            filterParameters(
+                listOf(mapped, raw),
+                ParameterValueFilter.ALL,
+                "剩余燃油 10012",
+                emptySet(),
+                localizedTitle = { if (it == mapped) "剩余燃油量" else it.title },
+            ),
+        )
+    }
+
+    @Test
     fun searchIncludesAllReadingsOfUnifiedParameter() {
         val combined = mapped.copy(
             sourceReadings = listOf(

@@ -3,6 +3,7 @@ package com.geelydiagnostics.app.ui.diagnostics
 import com.geelydiagnostics.app.model.*
 import com.geelydiagnostics.app.ui.components.*
 import com.geelydiagnostics.app.ui.theme.*
+import com.geelydiagnostics.app.R
 
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Column
@@ -25,6 +26,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.TextUnit
+import androidx.compose.ui.res.stringResource
 import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
@@ -38,29 +40,29 @@ internal fun LazyListScope.ecuDiagnosticsItems(state: DiagnosticsUiState) {
     val diagnosticsStatus = aggregateReadStatus(
         listOf(state.carStatus, state.diagnosticsStatus, state.dtcManagerStatus),
     )
-    val diagnosticsDetail = listOfNotNull(
-        statusAttentionLine("Подключение", state.carStatus, state.carDetail),
-        statusAttentionLine("Сервис", state.diagnosticsStatus, state.diagnosticsDetail),
-        statusAttentionLine("DTC", state.dtcManagerStatus, state.dtcManagerDetail),
-    ).joinToString(" · ")
     item("ecu-status") {
+        val diagnosticsDetail = listOfNotNull(
+            statusAttentionLine(stringResource(R.string.ecu_connection), state.carStatus, state.carDetail),
+            statusAttentionLine(stringResource(R.string.ecu_service), state.diagnosticsStatus, state.diagnosticsDetail),
+            statusAttentionLine("DTC", state.dtcManagerStatus, state.dtcManagerDetail),
+        ).joinToString(" · ")
         StatusCard(
             modifier = Modifier.fillMaxWidth(),
-            title = "Коды неисправностей",
-            description = "Штатный сервис DTC · источник ECARX",
+            title = stringResource(R.string.ecu_fault_codes),
+            description = stringResource(R.string.ecu_dtc_description),
             status = diagnosticsStatus,
             detail = diagnosticsDetail,
         )
     }
     item("ecu-count") {
         CountSummary(
-            title = "Блоки",
+            title = stringResource(R.string.ecu_modules),
             count = ecuCount,
-            detail = "Кодов ошибок $dtcCodeCount · записей API ${state.dtcs.size}",
+            detail = stringResource(R.string.ecu_code_summary, dtcCodeCount, state.dtcs.size),
         )
     }
     if (state.dtcs.isEmpty()) {
-        item("ecu-empty") { EmptyMessage("Данные по блокам пока не получены.") }
+        item("ecu-empty") { EmptyMessage(stringResource(R.string.ecu_empty)) }
     } else {
         dtcTableItems(state.dtcs)
     }
@@ -79,7 +81,7 @@ private fun LazyListScope.dtcTableItems(dtcs: List<DtcRecord>) {
                 shape = MaterialTheme.shapes.large,
             ) {
                 Text(
-                    text = "Блоки ответили без DTC-кодов. Это не подтверждает отсутствие неисправностей: семантика статуса vendor API не документирована.",
+                    text = stringResource(R.string.ecu_no_codes_warning),
                     color = MaterialTheme.colorScheme.onSecondaryContainer,
                     fontSize = AppType.BodyEmphasis,
                     modifier = Modifier.padding(AppSpacing.CardContent),
@@ -92,7 +94,7 @@ private fun LazyListScope.dtcTableItems(dtcs: List<DtcRecord>) {
     }
     item("ecu-time-note") {
         Text(
-            text = "* Статус показан raw. Время преобразовано из tickTime как Unix milliseconds; нестандартные значения останутся raw.",
+            text = stringResource(R.string.ecu_raw_note),
             color = MaterialTheme.colorScheme.onSurfaceVariant,
             fontSize = AppType.Label,
         )
@@ -140,9 +142,9 @@ private fun DtcBlockCard(ecuType: Int, records: List<DtcRecord>) {
                     ) {
                         Text(
                             text = if (codeCount == 0) {
-                                "Коды не переданы"
+                                stringResource(R.string.ecu_no_codes)
                             } else {
-                                "Кодов ошибок: $codeCount"
+                                stringResource(R.string.ecu_code_count, codeCount)
                             },
                             modifier = Modifier.padding(
                                 horizontal = AppSpacing.Small,
@@ -160,11 +162,18 @@ private fun DtcBlockCard(ecuType: Int, records: List<DtcRecord>) {
                     vertical = AppSpacing.Medium,
                 ),
             ) {
-                DtcRecordRow("Код ошибки", "DTC ID", "Статус*", "Время ГУ*", true)
+                DtcRecordRow(
+                    code = stringResource(R.string.ecu_code),
+                    id = "DTC ID",
+                    status = stringResource(R.string.ecu_status),
+                    time = stringResource(R.string.ecu_headunit_time),
+                    isHeader = true,
+                )
                 HorizontalDivider(color = MaterialTheme.colorScheme.outline)
                 records.forEachIndexed { index, record ->
                     DtcRecordRow(
-                        code = record.code.ifBlank { "не передан" },
+                        code = record.code.ifBlank { stringResource(R.string.ecu_not_reported) },
+                        missingCode = record.code.isBlank(),
                         id = record.id.ifBlank { "—" },
                         status = record.status.toString(),
                         time = formatTickTime(record.tickTime),
@@ -185,6 +194,7 @@ private fun DtcRecordRow(
     status: String,
     time: String,
     isHeader: Boolean = false,
+    missingCode: Boolean = false,
 ) {
     val color = if (isHeader) {
         MaterialTheme.colorScheme.onSurfaceVariant
@@ -202,7 +212,7 @@ private fun DtcRecordRow(
         TableCell(
             code,
             1.45f,
-            if (!isHeader && code == "не передан") MaterialTheme.colorScheme.tertiary else color,
+            if (missingCode) MaterialTheme.colorScheme.tertiary else color,
             fontWeight,
             fontSize,
         )

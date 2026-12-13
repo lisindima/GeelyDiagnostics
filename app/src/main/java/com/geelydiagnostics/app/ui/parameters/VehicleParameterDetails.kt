@@ -3,10 +3,12 @@ package com.geelydiagnostics.app.ui.parameters
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.res.stringResource
 import com.geelydiagnostics.app.ui.catalog.formatUpdateTime
 import com.geelydiagnostics.app.ui.components.DescriptionBlock
 import com.geelydiagnostics.app.ui.components.ValueLine
 import com.geelydiagnostics.app.vehicle.property.VehicleParameter
+import com.geelydiagnostics.app.R
 
 /** Source-aware technical details shared by every unified catalog section. */
 @Composable
@@ -20,11 +22,11 @@ internal fun VehicleParameterDetails(
         .mapNotNull { reading -> reading.description?.let { reading.badgeLabel to it } }
         .distinct()
         .forEach { (source, description) ->
-            DescriptionBlock("Описание $source", description)
+            DescriptionBlock(stringResource(R.string.value_description, source), description)
         }
-    ValueLine("Тип", parameter.valueKind)
+    ValueLine(stringResource(R.string.value_type), parameter.valueKind)
     ValueLine(
-        "Обновлено",
+        stringResource(R.string.value_updated),
         formatUpdateTime(parameter.updatedAtMillis, nowMillis) + updatedSuffix,
     )
     overviewContent()
@@ -36,9 +38,9 @@ internal fun VehicleParameterDetails(
             ValueLine("$label · ${detail.label}", detail.value)
         }
         reading.sourceTimestampNanos?.let {
-            ValueLine("$label · timestamp", "$it нс от запуска системы")
+            ValueLine("$label · timestamp", stringResource(R.string.value_nanos_since_boot, it))
         }
-        if (reading.error.isNotBlank()) ValueLine("$label · ошибка", reading.error)
+        if (reading.error.isNotBlank()) ValueLine(stringResource(R.string.value_source_error, label), reading.error)
     }
 }
 
