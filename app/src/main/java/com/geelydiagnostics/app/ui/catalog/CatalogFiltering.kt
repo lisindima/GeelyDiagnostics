@@ -1,18 +1,20 @@
 package com.geelydiagnostics.app.ui.catalog
 
+import androidx.annotation.StringRes
 import com.geelydiagnostics.app.vehicle.property.VehicleParameter
 import com.geelydiagnostics.app.vehicle.property.VehiclePropertyStatus
 import com.geelydiagnostics.app.vehicle.property.favoriteKey
 import com.geelydiagnostics.app.vehicle.property.legacyFavoriteKeys
+import com.geelydiagnostics.app.R
 import java.util.Locale
 
-internal enum class ParameterValueFilter(val title: String) {
-    ALL("Все значения"),
-    DECODED("Расшифровано"),
-    RAW("Без расшифровки"),
-    CHANGED("Изменились"),
-    ERRORS("Ошибки"),
-    FAVORITES("Избранное"),
+internal enum class ParameterValueFilter(@StringRes val titleRes: Int) {
+    ALL(R.string.filter_all_values),
+    DECODED(R.string.filter_decoded),
+    RAW(R.string.filter_raw),
+    CHANGED(R.string.filter_changed),
+    ERRORS(R.string.filter_errors),
+    FAVORITES(R.string.filter_favorites),
 }
 
 internal fun filterParameters(
@@ -20,6 +22,8 @@ internal fun filterParameters(
     valueFilter: ParameterValueFilter,
     query: String,
     favoriteKeys: Set<String>,
+    localizedTitle: (VehicleParameter) -> String = VehicleParameter::title,
+    localizedValue: (VehicleParameter) -> String = { it.value.display },
 ): List<VehicleParameter> = records.asSequence()
     .filter { record ->
         when (valueFilter) {
@@ -34,16 +38,18 @@ internal fun filterParameters(
                 record.status == VehiclePropertyStatus.AVAILABLE && record.matchesFavorite(favoriteKeys)
         }
     }
-    .filter { record -> record.matchesQuery(query) }
+    .filter { record -> record.matchesQuery(query, localizedTitle(record), localizedValue(record)) }
     .sortedWith(
         compareBy<VehicleParameter> { it.title.lowercase(Locale.ROOT) }
             .thenBy { it.propertyId?.rawValue ?: it.sourceReadings.first().signalId },
     )
     .toList()
 
-private fun VehicleParameter.matchesQuery(query: String): Boolean = matchesAllTokens(
+private fun VehicleParameter.matchesQuery(query: String, localizedTitle: String, localizedValue: String): Boolean = matchesAllTokens(
     query,
     title,
+    localizedTitle,
+    localizedValue,
     value.display,
     value.raw,
     propertyId?.rawValue?.toString().orEmpty(),

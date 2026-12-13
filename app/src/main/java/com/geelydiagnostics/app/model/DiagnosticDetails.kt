@@ -5,7 +5,10 @@ data class DiagnosticApiInfo(
     val present: Boolean?,
     val signatures: List<String> = emptyList(),
     val detail: String = "",
+    val note: DiagnosticApiNote? = null,
 )
+
+enum class DiagnosticApiNote { MANAGER_UNAVAILABLE, PRESENCE_ONLY }
 
 data class PartInfoValue(
     val id: Int,

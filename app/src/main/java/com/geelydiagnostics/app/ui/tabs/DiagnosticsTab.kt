@@ -13,17 +13,20 @@ import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.annotation.StringRes
+import androidx.compose.ui.res.stringResource
 import com.geelydiagnostics.app.ui.diagnostics.DiagnosticsUiState
 import com.geelydiagnostics.app.ui.components.CatalogFilterRow
 import com.geelydiagnostics.app.ui.diagnostics.ecuDiagnosticsItems
 import com.geelydiagnostics.app.ui.diagnostics.obd2DiagnosticsItems
 import com.geelydiagnostics.app.ui.diagnostics.diagnosticInfoItems
 import com.geelydiagnostics.app.ui.theme.AppSpacing
+import com.geelydiagnostics.app.R
 
-internal enum class DiagnosticsCategory(val title: String) {
-    ECU("Блоки ECU"),
-    OBD2("OBD2"),
-    INFO("Сведения"),
+internal enum class DiagnosticsCategory(@StringRes val titleRes: Int) {
+    ECU(R.string.nav_ecu),
+    OBD2(R.string.nav_obd),
+    INFO(R.string.nav_vehicle_identification),
 }
 
 internal object DiagnosticsTab {
@@ -38,7 +41,7 @@ internal object DiagnosticsTab {
         Column(Modifier.fillMaxSize()) {
             Column(Modifier.padding(top = AppSpacing.ScreenTop, bottom = AppSpacing.Small)) {
                 CatalogFilterRow(
-                    labels = DiagnosticsCategory.entries.map(DiagnosticsCategory::title),
+                    labels = DiagnosticsCategory.entries.map { stringResource(it.titleRes) },
                     selectedIndex = selectedIndex,
                     onSelected = { selectedIndex = it },
                 )

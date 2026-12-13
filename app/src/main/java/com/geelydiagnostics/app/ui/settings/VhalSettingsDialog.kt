@@ -32,11 +32,13 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
+import androidx.compose.ui.res.stringResource
 import com.geelydiagnostics.app.ui.theme.AppSizes
 import com.geelydiagnostics.app.ui.theme.AppSpacing
 import com.geelydiagnostics.app.ui.theme.AppType
 import com.geelydiagnostics.app.vehicle.mapping.VehicleProfile
 import com.geelydiagnostics.app.vehicle.vhal.VhalGatewayBackend
+import com.geelydiagnostics.app.R
 
 @Composable
 internal fun VhalSettingsDialog(
@@ -77,19 +79,20 @@ internal fun VhalSettingsDialog(
                 ) {
                     Column(Modifier.weight(1f)) {
                         Text(
-                            text = "Настройки VHAL",
+                            text = stringResource(R.string.vhal_settings),
                             fontSize = AppType.DialogTitle,
                             fontWeight = FontWeight.Bold,
                         )
                         Text(
-                            text = "Транспорт используется в данных и диагностике OBD2. Профиль задаёт расшифровку каталога данных.",
+                            text = stringResource(R.string.vhal_settings_description),
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                             fontSize = AppType.Supporting,
                         )
                     }
+                    val closeDescription = stringResource(R.string.action_close)
                     IconButton(
                         onClick = onDismiss,
-                        modifier = Modifier.semantics { contentDescription = "Закрыть" },
+                        modifier = Modifier.semantics { contentDescription = closeDescription },
                     ) {
                         Text("×", fontSize = AppType.DialogClose)
                     }
@@ -104,7 +107,7 @@ internal fun VhalSettingsDialog(
 
                 Column(verticalArrangement = Arrangement.spacedBy(AppSpacing.Small)) {
                     Text(
-                        text = "ТРАНСПОРТ VHAL · ВРЕМЕННО ДЛЯ СРАВНЕНИЯ",
+                        text = stringResource(R.string.vhal_transport),
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                         fontSize = AppType.Label,
                         fontWeight = FontWeight.Bold,
@@ -130,7 +133,7 @@ internal fun VhalSettingsDialog(
                     shape = MaterialTheme.shapes.medium,
                 ) {
                     Text(
-                        text = "Готово",
+                        text = stringResource(R.string.action_done),
                         fontSize = AppType.Body,
                         fontWeight = FontWeight.ExtraBold,
                     )
@@ -150,7 +153,7 @@ private fun ProfileSetting(
     var expanded by remember { mutableStateOf(false) }
     Column(verticalArrangement = Arrangement.spacedBy(AppSpacing.Small)) {
         Text(
-            text = "ПРОФИЛЬ РАСШИФРОВКИ",
+            text = stringResource(R.string.vhal_profile),
             color = MaterialTheme.colorScheme.onSurfaceVariant,
             fontSize = AppType.Label,
             fontWeight = FontWeight.Bold,
@@ -172,9 +175,9 @@ private fun ProfileSetting(
                     )
                     Text(
                         text = if (selected == VehicleProfile.RAW) {
-                            "Без профильной расшифровки"
+                            stringResource(R.string.vhal_no_profile)
                         } else {
-                            "Расшифровано $decodedCount из $totalCount VHAL-значений"
+                            stringResource(R.string.vhal_decoded_count, decodedCount, totalCount)
                         },
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                         fontSize = AppType.Technical,

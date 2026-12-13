@@ -1,10 +1,13 @@
 package com.geelydiagnostics.app.ui.parameters
 
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.res.stringResource
 import com.geelydiagnostics.app.vehicle.property.VehicleParameter
 import com.geelydiagnostics.app.vehicle.property.VehiclePropertySource
 import com.geelydiagnostics.app.vehicle.property.VehicleSourceReading
 import com.geelydiagnostics.app.vehicle.property.favoriteKey
 import com.geelydiagnostics.app.vehicle.property.primaryReading
+import com.geelydiagnostics.app.R
 import java.util.Locale
 
 internal val VehicleParameter.selectionKey: String
@@ -19,8 +22,8 @@ internal val VehicleParameter.fieldName: String
     }.orEmpty()
 
 internal val VehicleParameter.cardIdLabel: String
-    get() = when {
-        propertyId != null -> "внутренний ID ${propertyId.rawValue}" + areaSuffix
+    @Composable get() = when {
+        propertyId != null -> stringResource(R.string.value_internal_id, propertyId.rawValue) + areaSuffix
         primaryReading.source == VehiclePropertySource.VHAL ->
             String.format(Locale.US, "0x%08X", primaryReading.signalId) + areaSuffix
         else -> primaryReading.signalId.toString()

@@ -4,6 +4,7 @@ import com.geelydiagnostics.app.model.*
 import com.geelydiagnostics.app.ui.catalog.*
 import com.geelydiagnostics.app.ui.components.*
 import com.geelydiagnostics.app.ui.theme.*
+import com.geelydiagnostics.app.R
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -32,15 +33,17 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
+import androidx.annotation.StringRes
+import androidx.compose.ui.res.stringResource
 
 internal object LogTab {
 
-    private enum class LogFilter(val title: String) {
-        ALL("Все"),
-        ERRORS("Ошибки"),
-        ECARX("ECARX"),
-        VHAL("VHAL"),
-        SYSTEM("Система"),
+    private enum class LogFilter(@StringRes val titleRes: Int) {
+        ALL(R.string.filter_all),
+        ERRORS(R.string.filter_errors),
+        ECARX(R.string.log_ecarx),
+        VHAL(R.string.log_vhal),
+        SYSTEM(R.string.log_system),
     }
 
     @Composable
@@ -71,24 +74,24 @@ internal object LogTab {
                     ) {
                         Column(modifier = Modifier.weight(1f)) {
                             Text(
-                                text = "Журнал",
+                                text = stringResource(R.string.nav_log),
                                 fontSize = AppType.CardTitle,
                                 fontWeight = FontWeight.ExtraBold,
                             )
                             Text(
-                                text = "Показано ${filtered.size} из ${lines.size} строк",
+                                text = stringResource(R.string.log_count, filtered.size, lines.size),
                                 fontSize = AppType.Supporting,
                             )
                         }
                         OutlinedButton(onClick = onClear) {
-                            Text("Очистить", fontSize = AppType.Action)
+                            Text(stringResource(R.string.action_clear), fontSize = AppType.Action)
                         }
                     }
                 }
             }
             item {
                 CatalogFilterRow(
-                    labels = LogFilter.entries.map(LogFilter::title),
+                    labels = LogFilter.entries.map { stringResource(it.titleRes) },
                     selectedIndex = selectedFilterIndex,
                     onSelected = { selectedFilterIndex = it },
                 )
@@ -110,7 +113,7 @@ internal object LogTab {
                 SelectionContainer {
                     if (lines.isEmpty()) {
                         Text(
-                            text = "Журнал пуст",
+                            text = stringResource(R.string.log_empty),
                             fontFamily = FontFamily.Monospace,
                             fontSize = AppType.Supporting,
                         )

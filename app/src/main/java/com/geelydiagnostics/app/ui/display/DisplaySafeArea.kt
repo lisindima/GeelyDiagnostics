@@ -1,5 +1,7 @@
 package com.geelydiagnostics.app.ui.display
 
+import androidx.annotation.StringRes
+import com.geelydiagnostics.app.R
 data class DisplaySafeArea(
     val leftPx: Int = 0,
     val topPx: Int = 0,
@@ -19,10 +21,10 @@ enum class SafeAreaSource {
     NONE,
 }
 
-enum class DisplaySafeAreaMode(val title: String) {
-    AUTO("Авто"),
-    SYSTEM_ONLY("Только System"),
-    OEM_OVERRIDE("OEM override"),
+enum class DisplaySafeAreaMode(@StringRes val titleRes: Int) {
+    AUTO(R.string.safe_area_auto),
+    SYSTEM_ONLY(R.string.safe_area_system),
+    OEM_OVERRIDE(R.string.safe_area_oem),
 }
 
 data class EdgeInsetsPx(

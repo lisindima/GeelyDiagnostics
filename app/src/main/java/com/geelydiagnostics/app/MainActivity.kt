@@ -45,7 +45,7 @@ class MainActivity : ComponentActivity() {
             output.writer(Charsets.UTF_8).use { writer -> writer.write(createReport()) }
         }.onSuccess {
             viewModel.onLog("Diagnostic report exported")
-            Toast.makeText(this, "Отчёт сохранён", Toast.LENGTH_SHORT).show()
+            Toast.makeText(this, getString(R.string.export_saved), Toast.LENGTH_SHORT).show()
         }.onFailure { error ->
             viewModel.onLog("Report export failed: ${error.message}", error)
             saveReportLocally(fileName ?: newReportFileName(), error)
@@ -135,12 +135,12 @@ class MainActivity : ComponentActivity() {
             viewModel.onLog("Diagnostic report saved locally: ${saved.location}")
             Toast.makeText(
                 this,
-                "Отчёт сохранён:\n${saved.location}",
+                getString(R.string.export_saved_at, saved.location),
                 Toast.LENGTH_LONG,
             ).show()
         }.onFailure { error ->
             viewModel.onLog("Local report export failed: ${error.message}", error)
-            Toast.makeText(this, "Не удалось сохранить отчёт", Toast.LENGTH_LONG).show()
+            Toast.makeText(this, getString(R.string.export_save_failed), Toast.LENGTH_LONG).show()
         }
     }
 

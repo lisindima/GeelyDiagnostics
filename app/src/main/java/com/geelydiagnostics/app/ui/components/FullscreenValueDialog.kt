@@ -32,8 +32,10 @@ import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import com.geelydiagnostics.app.vehicle.property.VehicleDisplayValue
+import com.geelydiagnostics.app.R
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
+import androidx.compose.ui.res.stringResource
 
 @Composable
 internal fun FullscreenValueDialog(
@@ -118,14 +120,13 @@ internal fun FullscreenValueScreen(
                             }
                         }
                         Spacer(Modifier.width(AppSpacing.Large))
+                        val favoriteDescription = stringResource(
+                            if (isFavorite) R.string.favorite_remove else R.string.favorite_add,
+                        )
                         IconButton(
                             onClick = onFavoriteToggle,
                             modifier = Modifier.semantics {
-                                contentDescription = if (isFavorite) {
-                                    "Удалить из избранного"
-                                } else {
-                                    "Добавить в избранное"
-                                }
+                                contentDescription = favoriteDescription
                             },
                         ) {
                             Text(
@@ -135,9 +136,10 @@ internal fun FullscreenValueScreen(
                             )
                         }
                         Spacer(Modifier.width(AppSpacing.Small))
+                        val closeDescription = stringResource(R.string.action_close)
                         IconButton(
                             onClick = onDismiss,
-                            modifier = Modifier.semantics { contentDescription = "Закрыть" },
+                            modifier = Modifier.semantics { contentDescription = closeDescription },
                         ) {
                             Text(
                                 text = "×",
@@ -223,7 +225,7 @@ internal fun FullscreenValueScreen(
                             verticalArrangement = Arrangement.spacedBy(AppSpacing.Medium),
                         ) {
                             Text(
-                                text = "ИСХОДНОЕ ЗНАЧЕНИЕ",
+                                text = stringResource(R.string.value_raw),
                                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                                 fontFamily = FontFamily.Monospace,
                                 fontSize = AppType.Supporting,
@@ -246,7 +248,7 @@ internal fun FullscreenValueScreen(
                         onClick = onDismiss,
                         shape = MaterialTheme.shapes.medium,
                     ) {
-                        Text("Вернуться к списку", fontSize = AppType.Count)
+                        Text(stringResource(R.string.action_back_to_list), fontSize = AppType.Count)
                     }
                 }
             }

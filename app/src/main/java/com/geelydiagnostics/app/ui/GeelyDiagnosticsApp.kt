@@ -50,17 +50,20 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.Density
+import androidx.annotation.StringRes
+import androidx.compose.ui.res.stringResource
 import com.geelydiagnostics.app.vehicle.mapping.VehicleProfile
 import com.geelydiagnostics.app.vehicle.vhal.VhalGatewayBackend
 import com.geelydiagnostics.app.vehicle.property.VehicleParameter
+import com.geelydiagnostics.app.R
 import kotlinx.coroutines.flow.Flow
 
 private const val MIN_HEAD_UNIT_FONT_SCALE = 1.5f
 
-internal enum class AppTab(val title: String) {
-    DIAGNOSTICS("Диагностика"),
-    DATA("Данные"),
-    LOG("Журнал"),
+internal enum class AppTab(@StringRes val titleRes: Int) {
+    DIAGNOSTICS(R.string.nav_diagnostics),
+    DATA(R.string.nav_data),
+    LOG(R.string.nav_log),
 }
 
 @Composable
@@ -204,7 +207,7 @@ private fun AppTabs(selectedTabIndex: Int, onSelected: (Int) -> Unit) {
             unselectedContentColor = MaterialTheme.colorScheme.onSurfaceVariant,
             text = {
                 Text(
-                    text = tab.title,
+                    text = stringResource(tab.titleRes),
                     fontSize = AppType.Standard,
                     fontWeight = FontWeight.SemiBold,
                 )
@@ -327,7 +330,7 @@ private fun HeaderTitle(modifier: Modifier = Modifier) {
             fontWeight = FontWeight.ExtraBold,
         )
         Text(
-            text = "Диагностика и данные автомобиля",
+            text = stringResource(R.string.app_subtitle),
             color = MaterialTheme.colorScheme.onPrimaryContainer,
             fontSize = AppType.Supporting,
         )
@@ -346,7 +349,7 @@ private fun ReadOnlyBadge() {
         ),
     ) {
         Text(
-            text = "READ ONLY",
+            text = stringResource(R.string.app_read_only),
             modifier = Modifier.padding(
                 horizontal = AppSpacing.Small,
                 vertical = AppSpacing.XSmall,
@@ -391,7 +394,7 @@ private fun HeaderActions(
             border = buttonBorder,
         ) {
             Text(
-                text = "Настройки VHAL",
+                text = stringResource(R.string.vhal_settings),
                 fontSize = AppType.Supporting,
                 fontWeight = FontWeight.Bold,
             )
@@ -404,7 +407,7 @@ private fun HeaderActions(
             border = buttonBorder,
         ) {
             Text(
-                text = "Экран / Insets",
+                text = stringResource(R.string.display_debug),
                 fontSize = AppType.Supporting,
                 fontWeight = FontWeight.Bold,
             )
@@ -418,7 +421,7 @@ private fun HeaderActions(
             border = buttonBorder,
         ) {
             Text(
-                text = if (isRefreshInProgress) "Обновление…" else "Обновить",
+                text = if (isRefreshInProgress) stringResource(R.string.action_refreshing) else stringResource(R.string.action_refresh),
                 fontSize = AppType.Supporting,
                 fontWeight = FontWeight.Bold,
             )
@@ -431,7 +434,7 @@ private fun HeaderActions(
             border = buttonBorder,
         ) {
             Text(
-                text = "Экспорт",
+                text = stringResource(R.string.action_export),
                 fontSize = AppType.Supporting,
                 fontWeight = FontWeight.Bold,
             )

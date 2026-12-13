@@ -20,14 +20,18 @@ class EcarxDiagnosticDetailsTest {
         assertTrue(result.parts[2].error.contains("denied"))
         assertTrue(result.apis.single { it.name == "diagReadInfoFromHal" }.present == true)
         assertFalse(result.apis.single { it.name == "diagGetDTCData" }.present!!)
-        assertTrue(result.apis.single { it.name == "getDiagMonitor" }.present!!)
+        val monitorApi = result.apis.single { it.name == "getDiagMonitor" }
+        assertTrue(monitorApi.present!!)
+        assertEquals(DiagnosticApiNote.PRESENCE_ONLY, monitorApi.note)
     }
 
     @Test fun absentOptionalManagerDoesNotThrow() {
         val result = EcarxDiagnosticDetailsReader.read(Any(), null)
         assertEquals(ReadStatus.ERROR, result.partInfoStatus)
         assertTrue(result.parts.isEmpty())
-        assertNull(result.apis.single { it.name == "getDtcInfos" }.present)
+        val api = result.apis.single { it.name == "getDtcInfos" }
+        assertNull(api.present)
+        assertEquals(DiagnosticApiNote.MANAGER_UNAVAILABLE, api.note)
     }
 
     class Parts {
