@@ -35,11 +35,11 @@ internal object EcarxDiagnosticDetailsReader {
     }
 
     private fun inspect(target: Any?, name: String): DiagnosticApiInfo {
-        if (target == null) return DiagnosticApiInfo(name, null, detail = "Менеджер недоступен")
+        if (target == null) return DiagnosticApiInfo(name, null, detail = "Менеджер недоступен", note = DiagnosticApiNote.MANAGER_UNAVAILABLE)
         return try {
             val signatures = target.javaClass.methods.filter { it.name == name }
                 .map { it.toGenericString() }.sorted()
-            DiagnosticApiInfo(name, signatures.isNotEmpty(), signatures, "Только наличие метода; не проверка работоспособности")
+            DiagnosticApiInfo(name, signatures.isNotEmpty(), signatures, "Только наличие метода; не проверка работоспособности", DiagnosticApiNote.PRESENCE_ONLY)
         } catch (error: Throwable) {
             DiagnosticApiInfo(name, null, detail = errorText(error))
         }

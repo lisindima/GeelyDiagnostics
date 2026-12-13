@@ -27,6 +27,7 @@ import androidx.annotation.StringRes
 import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.res.stringResource
 import com.geelydiagnostics.app.ui.catalog.catalogTitle
+import com.geelydiagnostics.app.ui.catalog.catalogValue
 import com.geelydiagnostics.app.model.AppUiState
 import com.geelydiagnostics.app.model.ReadStatus
 import com.geelydiagnostics.app.ui.catalog.ParameterValueFilter
@@ -96,6 +97,7 @@ internal object DataTab {
             query = query,
             favoriteKeys = state.favoriteKeys,
             localizedTitle = { it.catalogTitle(resources) },
+            localizedValue = { it.catalogValue(resources).display },
         )
         val autoUpdating = filtered.filter(VehicleParameter::autoUpdates)
         val manuallyUpdated = filtered.filterNot(VehicleParameter::autoUpdates)
@@ -316,7 +318,7 @@ internal object DataTab {
             apiName = parameter.fieldName,
             id = parameter.propertyId?.rawValue ?: parameter.primaryReading.signalId,
             idLabel = parameter.cardIdLabel,
-            value = parameter.value,
+            value = parameter.catalogValue(),
             sourceLabels = parameter.sourceLabels,
             modeLabel = parameter.cardModeLabel,
             footerText = if (stale) stringResource(R.string.value_stale) else null,
@@ -352,7 +354,7 @@ internal object DataTab {
                 title = parameter.catalogTitle(),
                 apiName = parameter.fieldName,
                 idText = parameter.cardIdLabel,
-                value = parameter.value,
+                value = parameter.catalogValue(),
                 sourceLabels = parameter.sourceLabels,
                 modeLabel = parameter.cardModeLabel,
                 isFavorite = favorite,

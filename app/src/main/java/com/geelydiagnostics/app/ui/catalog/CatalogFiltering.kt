@@ -23,6 +23,7 @@ internal fun filterParameters(
     query: String,
     favoriteKeys: Set<String>,
     localizedTitle: (VehicleParameter) -> String = VehicleParameter::title,
+    localizedValue: (VehicleParameter) -> String = { it.value.display },
 ): List<VehicleParameter> = records.asSequence()
     .filter { record ->
         when (valueFilter) {
@@ -37,17 +38,18 @@ internal fun filterParameters(
                 record.status == VehiclePropertyStatus.AVAILABLE && record.matchesFavorite(favoriteKeys)
         }
     }
-    .filter { record -> record.matchesQuery(query, localizedTitle(record)) }
+    .filter { record -> record.matchesQuery(query, localizedTitle(record), localizedValue(record)) }
     .sortedWith(
         compareBy<VehicleParameter> { it.title.lowercase(Locale.ROOT) }
             .thenBy { it.propertyId?.rawValue ?: it.sourceReadings.first().signalId },
     )
     .toList()
 
-private fun VehicleParameter.matchesQuery(query: String, localizedTitle: String): Boolean = matchesAllTokens(
+private fun VehicleParameter.matchesQuery(query: String, localizedTitle: String, localizedValue: String): Boolean = matchesAllTokens(
     query,
     title,
     localizedTitle,
+    localizedValue,
     value.display,
     value.raw,
     propertyId?.rawValue?.toString().orEmpty(),

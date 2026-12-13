@@ -3,6 +3,7 @@ package com.geelydiagnostics.app.ui.parameters
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.res.stringResource
 import com.geelydiagnostics.app.ui.catalog.catalogTitle
+import com.geelydiagnostics.app.ui.catalog.catalogValue
 import com.geelydiagnostics.app.ui.catalog.isStale
 import com.geelydiagnostics.app.ui.components.FullscreenValueDialog
 import com.geelydiagnostics.app.ui.components.ParameterHistoryChart
@@ -25,7 +26,7 @@ internal fun ParameterFullscreenDialog(
         title = parameter.catalogTitle(),
         apiName = parameter.fieldName,
         idText = parameter.cardIdLabel,
-        value = parameter.value,
+        value = parameter.catalogValue(),
         sourceLabels = parameter.sourceLabels,
         modeLabel = if (parameter.autoUpdates) {
             stringResource(R.string.value_subscription_badge)

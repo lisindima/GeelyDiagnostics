@@ -10,9 +10,9 @@ import com.geelydiagnostics.app.vehicle.property.VehicleParameter
 internal fun VehicleParameter.catalogTitle(): String = catalogTitle(LocalResources.current)
 
 internal fun VehicleParameter.catalogTitle(resources: Resources): String =
-    normalizedTitleResources[propertyId?.rawValue]?.let { resources.getString(it) } ?: title
+    normalizedTitleResources[propertyId?.rawValue]?.let { resources.getString(it) } ?: sourceCatalogTitle(resources)
 
-// Only translated, normalized IDs are listed here. Raw vendor labels retain their original text.
+// Normalized IDs take precedence over source-specific titles.
 private val normalizedTitleResources = mapOf(
     10000 to R.string.catalog_property_10000,
     10001 to R.string.catalog_property_10001,
